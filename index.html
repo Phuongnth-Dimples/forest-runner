@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Forest Run - Animals for Grade 2</title>
+
+<style>
+:root{
+    --forest-dark:#123524;
+    --forest-main:#2e8b57;
+    --forest-light:#8fce91;
+    --leaf:#b6ff7a;
+    --wood:#6b4423;
+    --fox-color: #e66225;   
+    --fox-dark: #b84314;    
+    --fox-white: #ffffff;   
+    --fox-ear: #3a1d11;     
+    --fox-pink: #fca495;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Arial Rounded MT Bold',sans-serif;
+}
+
+body{
+    background:#0d2618;
+    overflow:hidden;
+    height: 100dvh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+#game-container{
+    width:100%;
+    max-width:500px;
+    height:100%;
+    max-height: 900px;
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(to bottom,#5bc56d,#174b2f);
+    box-shadow: 0 0 30px rgba(0,0,0,0.5);
+}
+
+@media (min-width: 501px) {
+    #game-container {
+        border-radius: 20px;
+        height: 95vh;
+    }
+}
+
+/* Forest Decorations */
+.tree{
+    position:absolute;
+    bottom:-10px;
+    font-size: 10vh;
+    max-size: 80px;
+    animation:sway 4s infinite ease-in-out;
+    z-index:1;
+}
+
+.firefly{
+    position:absolute;
+    width:8px;
+    height:8px;
+    background:#fff98a;
+    border-radius:50%;
+    box-shadow:0 0 12px #fff98a;
+    animation:fly 6s linear infinite;
+    z-index:2;
+}
+
+.animal{
+    position:absolute;
+    font-size: 6vh;
+    animation:walk 18s linear infinite;
+    z-index:2;
+    pointer-events: none;
+}
+
+@keyframes sway{
+    0%,100%{ transform:rotate(-3deg);}
+    50%{ transform:rotate(3deg);}
+}
+
+@keyframes fly{
+    0%{ transform:translateY(0); opacity:0; }
+    50%{ opacity:1; }
+    100%{ transform:translateY(-120vh); opacity:0; }
+}
+
+@keyframes walk{
+    from{ left:-100px;}
+    to{ left:600px;}
+}
+
+/* Screens */
+.screen{
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content: space-between;
+    padding: 20px 15px;
+    z-index:10;
+}
+
+.hidden{
+    display:none !important;
+}
+
+#start-screen {
+    justify-content: center;
+    gap: 3vh;
+}
+
+.title{
+    font-size: clamp(2.3rem, 8vw, 3.2rem);
+    text-align:center;
+    color:white;
+    text-shadow:0 5px 10px rgba(0,0,0,0.5);
+    line-height: 1.1;
+}
+
+.title span{
+    color:var(--leaf);
+}
+
+.hero{
+    font-size: clamp(70px, 15vh, 110px);
+    margin: 10px 0;
+    animation:bounce 2s infinite;
+    transform: scaleX(-1);
+    display: inline-block;
+}
+
+@keyframes bounce{
+    0%,100%{ transform:translateY(0) scaleX(-1);}
+    50%{ transform:translateY(-10px) scaleX(-1);}
+}
+
+/* Buttons */
+.btn-main{
+    padding:14px 40px;
+    border:none;
+    border-radius:50px;
+    background:linear-gradient(to bottom,#d7ff9f,#7bbf4f);
+    font-size:1.2rem;
+    font-weight:bold;
+    color:#23441e;
+    cursor:pointer;
+    box-shadow:0 6px 0 #567c34;
+}
+
+.btn-main:active{
+    transform:translateY(3px);
+    box-shadow:0 3px 0 #567c34;
+}
+
+.icon-btn{
+    width:50px;
+    height:50px;
+    border:none;
+    border-radius:50%;
+    font-size:1.3rem;
+    cursor:pointer;
+    background:white;
+    box-shadow:0 4px 0 #aaa;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* HUD & Quit Button */
+.top-bar{
+    width:100%;
+    background:rgba(0,0,0,0.5);
+    border:2px solid var(--leaf);
+    border-radius:20px;
+    color:white;
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    padding:8px 12px;
+    font-size: 0.9rem;
+    font-weight:bold;
+}
+
+.btn-quit {
+    background: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 3px 0 #b32d2d;
+    transition: 0.1s;
+}
+
+.btn-quit:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #b32d2d;
+}
+
+/* Journey Path */
+.journey-container {
+    width: 90%;
+    margin: 20px 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60px;
+}
+
+.start-point {
+    position: absolute;
+    left: -10px;
+    top: -15px;
+    font-size: 2.2rem;
+    z-index: 4;
+}
+
+.end-point {
+    position: absolute;
+    right: -15px;
+    top: -18px;
+    font-size: 2.6rem;
+    z-index: 4;
+}
+
+.path{
+    width: 85%;
+    height: 14px;
+    background: linear-gradient(to bottom, #4a3319, #2b1d0e);
+    border-radius: 10px;
+    position: relative;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.5), 0 2px 0 rgba(255,255,255,0.1);
+}
+
+.progress-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(to right, #7bbf4f, var(--leaf));
+    box-shadow: 0 0 12px var(--leaf);
+    border-radius: 10px;
+    transition: width 0.4s ease-out;
+}
+
+/* Cậu bé */
+#boy-hero{
+    position:absolute;
+    top:-32px;
+    left:0;
+    font-size:2.5rem;
+    transition: left 0.4s ease-out;
+    transform: scaleX(-1);
+    z-index: 8;
+}
+
+/* Chú Cáo */
+#chasing-bear {
+    position: absolute;
+    top: -24px; 
+    left: -70px;
+    width: 45px; 
+    height: 40px;
+    transition: left 0.4s ease-out, opacity 0.3s;
+    z-index: 7;
+    opacity: 0;
+    animation: foxRun 0.4s infinite ease-in-out;
+}
+
+.fox-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.fox-tail {
+    position: absolute;
+    top: 5px;
+    left: -16px; 
+    width: 24px;
+    height: 16px;
+    background: var(--fox-color);
+    border-radius: 50% 50% 10px 50%;
+    transform-origin: right center;
+    transform: rotate(-15deg);
+    animation: tailWag 0.4s infinite ease-in-out alternate;
+    box-shadow: inset 2px -2px 0px rgba(0,0,0,0.1);
+}
+.fox-tail::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 10px;
+    height: 10px;
+    background: var(--fox-white);
+    border-radius: 50% 0 10px 50%;
+}
+
+.fox-leg.back-hind {
+    position: absolute;
+    bottom: -4px;
+    left: 6px;
+    width: 7px;
+    height: 15px;
+    background: var(--fox-dark);
+    border-radius: 3px;
+    transform-origin: top center;
+    animation: legSwing 0.4s infinite ease-in-out alternate;
+}
+.fox-leg.back-hind::after {
+    content: ''; position: absolute; bottom: 0; width: 100%; height: 4px; background: var(--fox-ear); border-radius: 0 0 3px 3px;
+}
+
+.fox-leg.front-hind {
+    position: absolute;
+    bottom: -6px;
+    left: 10px;
+    width: 8px;
+    height: 17px;
+    background: var(--fox-color);
+    border-radius: 3px;
+    transform-origin: top center;
+    animation: legSwingInverse 0.4s infinite ease-in-out alternate;
+    z-index: 4;
+}
+.fox-leg.front-hind::after {
+    content: ''; position: absolute; bottom: 0; width: 100%; height: 4px; background: var(--fox-ear); border-radius: 0 0 3px 3px;
+}
+
+.fox-torso {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    width: 30px; 
+    height: 24px;
+    background: var(--fox-color);
+    border-radius: 35% 50% 45% 35%;
+    box-shadow: inset -2px -2px 0px rgba(0,0,0,0.15);
+    z-index: 3;
+}
+.fox-belly {
+    position: absolute;
+    bottom: 6px;
+    left: 10px;
+    width: 18px;
+    height: 10px;
+    background: var(--fox-white);
+    border-radius: 0 0 50% 50%;
+    z-index: 3;
+}
+
+.fox-leg.back-fore {
+    position: absolute;
+    bottom: -4px;
+    left: 20px;
+    width: 7px;
+    height: 15px;
+    background: var(--fox-dark);
+    border-radius: 3px;
+    transform-origin: top center;
+    animation: legSwingInverse 0.4s infinite ease-in-out alternate;
+}
+.fox-leg.back-fore::after {
+    content: ''; position: absolute; bottom: 0; width: 100%; height: 4px; background: var(--fox-ear); border-radius: 0 0 3px 3px;
+}
+
+.fox-leg.front-fore {
+    position: absolute;
+    bottom: -6px;
+    left: 24px;
+    width: 8px;
+    height: 17px;
+    background: var(--fox-color);
+    border-radius: 3px;
+    transform-origin: top center;
+    animation: legSwing 0.4s infinite ease-in-out alternate;
+    z-index: 4;
+}
+.fox-leg.front-fore::after {
+    content: ''; position: absolute; bottom: 0; width: 100%; height: 4px; background: var(--fox-ear); border-radius: 0 0 3px 3px;
+}
+
+.fox-head {
+    position: absolute;
+    top: 4px;
+    left: 24px; 
+    width: 25px;
+    height: 24px;
+    background: var(--fox-color);
+    border-radius: 50% 50% 40% 40%;
+    z-index: 5;
+}
+
+.fox-ear.ear-left {
+    position: absolute;
+    top: -8px;
+    left: 24px;
+    width: 8px;
+    height: 14px;
+    background: var(--fox-ear);
+    border-radius: 50% 50% 0 0;
+    transform: rotate(-10deg);
+    z-index: 2;
+}
+
+.fox-ear.ear-right {
+    position: absolute;
+    top: -10px;
+    left: 33px;
+    width: 10px;
+    height: 16px;
+    background: var(--fox-color);
+    border-radius: 50% 50% 0 0;
+    transform: rotate(10deg);
+    z-index: 6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.fox-ear.ear-right::before {
+    content: '';
+    width: 5px;
+    height: 10px;
+    background: var(--fox-pink);
+    border-radius: 50% 50% 0 0;
+}
+.fox-ear.ear-right::after {
+    content: '';
+    position: absolute;
+    top: 0; width: 100%; height: 4px;
+    background: var(--fox-ear);
+    border-radius: 50% 50% 0 0;
+}
+
+.fox-eye {
+    position: absolute;
+    top: 7px;
+    left: 14px;
+    width: 4px;
+    height: 4px;
+    background: #111;
+    border-radius: 50%;
+}
+.fox-cheek {
+    position: absolute;
+    bottom: 1px;
+    left: 8px;
+    width: 12px;
+    height: 8px;
+    background: var(--fox-white);
+    border-radius: 50%;
+}
+.fox-muzzle {
+    position: absolute;
+    bottom: 2px;
+    left: 16px;
+    width: 14px;
+    height: 10px;
+    background: var(--fox-color);
+    border-radius: 0 60% 40% 0;
+}
+.fox-muzzle-white {
+    position: absolute;
+    bottom: 0px;
+    left: 16px;
+    width: 12px;
+    height: 5px;
+    background: var(--fox-white);
+    border-radius: 0 0 100% 0;
+    z-index: 5;
+}
+.fox-nose {
+    position: absolute;
+    top: 2px;
+    right: -2px;
+    width: 4px;
+    height: 4px;
+    background: #000;
+    border-radius: 50%;
+}
+
+@keyframes foxRun {
+    0%, 100% { transform: translateY(0) scale(0.75); }
+    50% { transform: translateY(-5px) scaleX(0.77) scaleY(0.72); }
+}
+@keyframes legSwing {
+    0% { transform: rotate(-35deg); }
+    100% { transform: rotate(35deg); }
+}
+@keyframes legSwingInverse {
+    0% { transform: rotate(35deg); }
+    100% { transform: rotate(-35deg); }
+}
+@keyframes tailWag {
+    0% { transform: rotate(-25deg); }
+    100% { transform: rotate(-5deg); }
+}
+
+/* Hint */
+#hint-box{
+    text-align:center;
+    color:white;
+}
+#emoji-hint{
+    font-size: clamp(3.5rem, 10vh, 4.5rem);
+}
+#text-hint{
+    font-size: 1.1rem;
+    margin-top:5px;
+    font-weight:bold;
+}
+
+/* Word slots */
+#word-slots{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin: 10px 0;
+}
+.slot{
+    width: clamp(30px, 8vw, 40px);
+    border-bottom:5px solid white;
+    color:white;
+    text-align:center;
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    font-weight:bold;
+    min-height: 40px;
+}
+
+/* Keyboard */
+.keyboard{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:5px;
+    padding-bottom: 5px;
+}
+.key{
+    padding: clamp(8px, 2vh, 12px) 0;
+    border:none;
+    border-radius:10px;
+    background:white;
+    font-weight:bold;
+    font-size: clamp(0.9rem, 3vw, 1.1rem);
+    cursor:pointer;
+    box-shadow:0 4px 0 #bbb;
+    transition: background 0.2s;
+}
+.key.correct {
+    background: #8fce91 !important;
+    color: white !important;
+    box-shadow: 0 4px 0 #5e9c60 !important;
+    pointer-events: none;
+}
+.key.wrong {
+    background: #ff7a7a !important;
+    color: white !important;
+    box-shadow: 0 4px 0 #c24e4e !important;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+/* Overlay Popup */
+.overlay{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.85);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:100;
+    visibility:hidden;
+    opacity:0;
+    transition:0.3s;
+}
+.overlay.active{
+    visibility:visible;
+    opacity:1;
+}
+.popup{
+    width:90%;
+    max-width: 400px;
+    background:white;
+    border-radius:30px;
+    padding:25px;
+    text-align:center;
+    border:8px solid var(--leaf);
+}
+.reward{
+    font-size:3rem;
+    margin:15px 0;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+}
+.shake { animation: shake 0.3s ease-in-out; }
+</style>
+</head>
+
+<body onload="startMenu()">
+
+<div id="game-container">
+
+    <!-- Decorations -->
+    <div class="tree" style="left:-10px;">🌲</div>
+    <div class="tree" style="right:-10px;">🌳</div>
+
+    <div class="animal" style="top:15%;animation-duration:15s;">🦌</div>
+    <div class="animal" style="top:55%;animation-duration:17s;">🦉</div>
+
+    <!-- Start Screen -->
+    <section id="start-screen" class="screen">
+        <h1 class="title">FOREST<br><span>RUNNER</span></h1>
+        <div class="hero">🏃‍♂️</div>
+        <button class="btn-main" onclick="startGame()">START RUN</button>
+        <div style="display:flex;gap:20px;">
+            <button class="icon-btn" onclick="location.reload()">♻️</button>
+        </div>
+    </section>
+
+    <!-- Game Screen -->
+    <section id="game-screen" class="screen hidden">
+        <div class="top-bar">
+            <button class="btn-quit" onclick="quitGame()">QUIT 🚪</button>
+            <span>🍄 SCORE: <span id="score">0</span></span>
+            <span>❤️ LIVES: <span id="lives">5</span></span>
+        </div>
+
+        <div class="journey-container">
+            <div class="start-point">🚩</div>
+            <div class="path">
+                <div id="progress-line" class="progress-fill"></div>
+                
+                <!-- CHÚ CÁO LỬA MINI -->
+                <div id="chasing-bear">
+                    <div class="fox-wrapper">
+                        <div class="fox-ear ear-left"></div>
+                        <div class="fox-leg back-hind"></div>
+                        <div class="fox-leg back-fore"></div>
+                        <div class="fox-tail"></div>
+                        <div class="fox-torso"><div class="fox-belly"></div></div>
+                        <div class="fox-head">
+                            <div class="fox-eye"></div>
+                            <div class="fox-cheek"></div>
+                            <div class="fox-muzzle"><div class="fox-nose"></div></div>
+                            <div class="fox-muzzle-white"></div>
+                        </div>
+                        <div class="fox-ear ear-right"></div>
+                        <div class="fox-leg front-hind"></div>
+                        <div class="fox-leg front-fore"></div>
+                    </div>
+                </div>
+                <div id="boy-hero">🏃‍♂️</div>
+            </div>
+            <div class="end-point">🏕️</div>
+        </div>
+
+        <div id="hint-box">
+            <div id="emoji-hint"></div>
+            <div id="text-hint"></div>
+        </div>
+
+        <div id="word-slots"></div>
+        <div id="keyboard" class="keyboard"></div>
+    </section>
+
+    <!-- Popup -->
+    <div id="overlay" class="overlay">
+        <div class="popup">
+            <h2 id="result-title"></h2>
+            <div class="reward" id="result-emoji">🌟</div>
+            <p style="margin:15px 0; font-size: 1.2rem;">
+                Word: <b id="answer" style="color: var(--forest-dark); font-size: 1.8rem; letter-spacing: 1px;"></b>
+            </p>
+            <button class="btn-main" onclick="nextLevel()">CONTINUE</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const WORDS = [
+    {word:"FOX",hint:"🦊"},
+    {word:"BEAR",hint:"🐻"},
+    {word:"OWL",hint:"🦉"},
+    {word:"DEER",hint:"🦌"},
+    {word:"RABBIT",hint:"🐰"},
+    {word:"WOLF",hint:"🐺"},
+    {word:"BIRD",hint:"🐦"},
+    {word:"SNAKE",hint:"🐍"},
+    {word:"FROG",hint:"🐸"},
+    {word:"SPIDER",hint:"🕷️"},
+    {word:"BAT",hint:"🦇"},
+    {word:"BOAR",hint:"🐗"},
+    {word:"MOUSE",hint:"🐭"},
+    {word:"MONKEY",hint:"🐒"},
+    {word:"TIGER",hint:"🐯"},
+    {word:"BUG",hint:"🐛"},
+    {word:"ANT",hint:"🐜"},
+    {word:"BEE",hint:"🐝"},
+    {word:"SNAIL",hint:"🐌"},
+    {word:"TURTLE",hint:"🐢"}
+];
+
+let currentWord = "";
+let guessed = [];
+let wrong = 0;
+let score = 0;
+let heroCurrentPos = 0;
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(type) {
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    if (type === 'correct') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); 
+        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.25);
+    } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(130.81, audioCtx.currentTime); 
+        osc.frequency.linearRampToValueAtTime(90, audioCtx.currentTime + 0.2);
+        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.2);
+    } else if (type === 'win') {
+        const notes = [523.25, 659.25, 783.99, 1046.50]; 
+        notes.forEach((freq, index) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, audioCtx.currentTime + index * 0.08);
+            g.gain.setValueAtTime(0.12, audioCtx.currentTime + index * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + index * 0.08 + 0.4);
+            o.start(audioCtx.currentTime + index * 0.08);
+            o.stop(audioCtx.currentTime + index * 0.08 + 0.4);
+        });
+    } else if (type === 'lose') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220.00, audioCtx.currentTime); 
+        osc.frequency.setValueAtTime(196.00, audioCtx.currentTime + 0.15); 
+        osc.frequency.setValueAtTime(174.61, audioCtx.currentTime + 0.3); 
+        gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.5);
+    }
+}
+
+function startMenu(){
+    createFireflies();
+}
+
+function startGame(){
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("game-screen").classList.remove("hidden");
+    score = 0; 
+    nextLevel();
+}
+
+function quitGame() {
+    document.getElementById("game-screen").classList.add("hidden");
+    document.getElementById("start-screen").classList.remove("hidden");
+    document.getElementById("overlay").classList.remove("active");
+}
+
+function nextLevel(){
+    wrong = 0;
+    guessed = [];
+    heroCurrentPos = 0;
+
+    const item = WORDS[Math.floor(Math.random()*WORDS.length)];
+    currentWord = item.word;
+
+    document.getElementById("emoji-hint").innerHTML = item.hint;
+    document.getElementById("text-hint").innerHTML = "Guess the forest animal!";
+    document.getElementById("overlay").classList.remove("active");
+
+    const bear = document.getElementById("chasing-bear");
+    bear.style.opacity = "0";
+    bear.style.left = "-70px";
+
+    renderWord();
+    renderKeyboard();
+    updateUI();
+}
+
+function renderWord(){
+    const area = document.getElementById("word-slots");
+    area.innerHTML = currentWord.split("").map(letter=>
+        `
+        <div class="slot">
+            ${guessed.includes(letter)?letter:""}
+        </div>
+        `
+    ).join("");
+}
+
+function renderKeyboard(){
+    const kb = document.getElementById("keyboard");
+    kb.innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(letter=>
+        `
+        <button class="key" onclick="guess('${letter}',this)">
+            ${letter}
+        </button>
+        `
+    ).join("");
+}
+
+function guess(letter,btn){
+    if(guessed.includes(letter)) return;
+
+    if(currentWord.includes(letter)){
+        btn.classList.add("correct");
+        guessed.push(letter);
+        playSound('correct');
+
+        const allDone = currentWord.split("").every(l=>guessed.includes(l));
+        if(allDone){
+            score += 10;
+            updateUI(true, false);
+            setTimeout(() => finish(true), 500);
+            return;
+        }
+    }else{
+        btn.classList.add("wrong");
+        guessed.push(letter); 
+        wrong++;
+        playSound('wrong');
+
+        const container = document.getElementById("game-container");
+        container.classList.add("shake");
+        setTimeout(() => container.classList.remove("shake"), 300);
+
+        if(wrong >= 5){
+            updateUI(false, true); 
+            setTimeout(() => finish(false), 500);
+            return;
+        }
+    }
+
+    renderWord();
+    updateUI();
+}
+
+function updateUI(isWin = false, isLose = false){
+    document.getElementById("score").innerText = score;
+    document.getElementById("lives").innerText = 5 - wrong;
+
+    let progressPercent = 0;
+
+    if (isWin) {
+        progressPercent = 100;
+        heroCurrentPos = 90; 
+    } else {
+        const uniqueLetters = [...new Set(currentWord.split(""))];
+        const correctGuesses = uniqueLetters.filter(l=>guessed.includes(l)).length;
+        progressPercent = uniqueLetters.length > 0 ? (correctGuesses / uniqueLetters.length) * 100 : 0;
+        heroCurrentPos = (progressPercent / 100) * 82;
+    }
+
+    document.getElementById("boy-hero").style.left = heroCurrentPos + "%";
+    document.getElementById("progress-line").style.width = progressPercent + "%";
+
+    const bear = document.getElementById("chasing-bear");
+    if (wrong > 0) {
+        bear.style.opacity = "1";
+        
+        if (isLose) {
+            bear.style.left = (heroCurrentPos - 2) + "%"; 
+        } else {
+            let bearBasePos = (wrong - 1) * 12; 
+            bear.style.left = Math.min(bearBasePos, Math.max(0, heroCurrentPos - 18)) + "%";
+        }
+    }
+}
+
+function finish(win){
+    document.getElementById("overlay").classList.add("active");
+    document.getElementById("answer").innerText = currentWord;
+
+    if(win){
+        document.getElementById("result-title").innerHTML = "🎉 YOU REACHED THE CAMP!";
+        document.getElementById("result-emoji").innerText = "🌟";
+        playSound('win');
+    }else{
+        document.getElementById("result-title").innerHTML = "🦊 THE FOX CAUGHT YOU!";
+        document.getElementById("result-emoji").innerText = "💀";
+        playSound('lose');
+    }
+}
+
+function createFireflies(){
+    setInterval(()=>{
+        if(document.getElementById("start-screen").classList.contains("hidden")) return;
+        
+        const firefly = document.createElement("div");
+        firefly.className = "firefly";
+        firefly.style.left = Math.random()*100 + "%";
+        firefly.style.bottom = "-20px";
+
+        document.getElementById("game-container").appendChild(firefly);
+
+        setTimeout(()=>{
+            firefly.remove();
+        },6000);
+    },300);
+}
+</script>
+
+</body>
+</html>
